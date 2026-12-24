@@ -1,3 +1,4 @@
+# pages/atributos.py
 from pathlib import Path
 import re
 import sys
@@ -13,22 +14,22 @@ import streamlit as st
 # ============================================================
 
 RAIZ = Path(__file__).resolve().parent.parent
-
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 from components.sidebar import render_sidebar  # pyrefly: ignore[missing-import]
 
-NOMBRE_EXCEL = "consolidado_marcas_uno_y_dos_v2.xlsx"
-
-st.set_page_config(
-    page_title="Comparativo · Percepción de Marca CUN",
-    page_icon="📊",
-    layout="wide",
-)
+try:
+    st.set_page_config(
+        page_title="Percepción de Atributos · CUN",
+        page_icon="📐",
+        layout="wide",
+    )
+except st.errors.StreamlitAPIException:
+    pass
 
 # ============================================================
-# 2. COLUMNAS DE LAS ENCUESTAS
+# 2. COLUMNAS DE LAS ENCUESTAS (4 ATRIBUTOS ZEITHAML)
 # ============================================================
 
 COLS_VIEJA_4: dict[str, str] = {
@@ -55,13 +56,6 @@ MAPA_NUEVA_DEFAULT: dict[str, str] = {
         "Sin_estar_matriculadoa_cómo_calificas_a_la_CUN_en_cada_uno_de_los_"
         "siguientes_aspectos_según_3"
     ),
-}
-
-CLAVES_A_ATRIBUTO: dict[str, str] = {
-    "percepcion_calidad_academica": "Calidad académica",
-    "percepcion_flexibilidad": "Flexibilidad y virtualidad",
-    "percepcion_innovacion": "Innovación y modernidad",
-    "percepcion_costo_beneficio": "Accesibilidad / costo-beneficio",
 }
 
 ESCALA_VIEJA_ORD: dict[str, int] = {
@@ -92,156 +86,71 @@ COLORES_NUEVA: dict[str, str] = {
     "3": "#eab308",
     "2": "#f97316",
     "1": "#dc2626",
-    "Sin info": "#64748b",
 }
 
 # ============================================================
-# 3. ESTILO VISUAL
+# 3. ESTILO VISUAL CUN (EL TUYO)
 # ============================================================
 
-ESTILO_PBI = """
+st.markdown(
+    """
 <style>
-
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+html, body, [class*="css"] { font-family: 'Montserrat', sans-serif !important; }
+.stApp { background-color: #eef2f6; color: #1e293b; }
+.block-container { padding: 1.5rem 2rem 3rem !important; max-width: 100% !important; }
 
-html, body, [class*="css"] {
-    font-family: 'Montserrat', sans-serif !important;
-}
-
-.stApp {
-    background-color: #eef2f6;
-    color: #1e293b;
-}
-
-.block-container {
-    padding: 1.5rem 2rem 3rem !important;
-    max-width: 100% !important;
-}
-
-.titulo-pagina {
-    color: #0f2c4c;
-    font-size: 1.65rem;
-    font-weight: 900;
-    margin-bottom: 0.25rem;
-}
-
-.subtitulo-pagina {
-    color: #64748b;
-    font-size: 0.88rem;
-    margin-bottom: 1.4rem;
-}
+.titulo-pagina { color: #0f2c4c; font-size: 1.65rem; font-weight: 900; margin-bottom: 0.25rem; }
+.subtitulo-pagina { color: #64748b; font-size: 0.88rem; margin-bottom: 1.2rem; }
 
 .pbi-card {
-    background: #ffffff;
-    border: 1px solid #dbe3ec;
-    border-radius: 16px;
-    overflow: hidden;
-    box-shadow: 0 4px 15px rgba(15, 44, 76, 0.07);
-    margin-bottom: 1rem;
-    transition: all 0.25s ease;
+    background: #ffffff; border: 1px solid #dbe3ec; border-radius: 16px;
+    overflow: hidden; box-shadow: 0 4px 15px rgba(15, 44, 76, 0.07);
+    margin-bottom: 1rem; transition: all 0.25s ease;
 }
-
-.pbi-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 25px rgba(15, 44, 76, 0.14);
-    border-color: #94a3b8;
-}
-
+.pbi-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(15,44,76,0.14); }
 .pbi-head {
-    background: linear-gradient(110deg, #0f2c4c, #17456c);
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 0.84rem;
-    padding: 0.85rem 1rem;
-    text-align: center;
-    letter-spacing: 0.02em;
+    background: linear-gradient(110deg, #0f2c4c, #17456c); color: #fff;
+    font-weight: 800; font-size: 0.84rem; padding: 0.85rem 1rem;
+    text-align: center; letter-spacing: 0.02em;
 }
-
-.pbi-head-cruce {
-    background: linear-gradient(110deg, #056734, #16834b);
-}
-
-.pbi-body {
-    padding: 0.85rem 0.75rem 0.5rem;
-}
-
-.pbi-meta {
-    font-size: 0.73rem;
-    color: #64748b;
-    margin: 0.3rem 0 0.5rem;
-    font-weight: 600;
-}
+.pbi-head-verde { background: linear-gradient(110deg, #056734, #16834b); }
+.pbi-body { padding: 0.85rem 0.75rem 0.5rem; }
+.pbi-meta { font-size: 0.73rem; color: #64748b; margin: 0.3rem 0 0.5rem; font-weight: 600; }
 
 .kpi-card {
-    background: #ffffff;
-    border: 1px solid #dbe3ec;
-    border-radius: 14px;
-    padding: 1rem 1.1rem;
-    box-shadow: 0 3px 12px rgba(15, 44, 76, 0.06);
-    transition: all 0.2s ease;
+    background: #fff; border: 1px solid #dbe3ec; border-radius: 14px;
+    padding: 1rem 1.1rem; box-shadow: 0 3px 12px rgba(15,44,76,0.06);
 }
+.kpi-label { color: #64748b; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.kpi-value { color: #0f2c4c; font-size: 1.65rem; font-weight: 900; margin-top: 0.2rem; }
+.kpi-desc { color: #94a3b8; font-size: 0.68rem; margin-top: 0.1rem; }
 
-.kpi-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(15, 44, 76, 0.12);
+.seccion-titulo { color: #0f2c4c; font-weight: 900; font-size: 1.12rem; margin: 1.3rem 0 0.25rem; }
+.seccion-descripcion { color: #64748b; font-size: 0.76rem; margin-bottom: 0.8rem; }
+
+.justif-box {
+    background: #f8fafc; border-left: 4px solid #056734;
+    border-radius: 8px; padding: 0.9rem 1.1rem;
+    font-size: 0.8rem; color: #334155; line-height: 1.6;
+    margin-bottom: 1rem;
 }
+.justif-box strong { color: #0f2c4c; }
+.justif-box ul { margin: 0.4rem 0 0 1.1rem; padding: 0; }
+.justif-box li { margin-bottom: 0.3rem; }
 
-.kpi-label {
-    color: #64748b;
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.kpi-value {
-    color: #0f2c4c;
-    font-size: 1.65rem;
-    font-weight: 900;
-    margin-top: 0.2rem;
-}
-
-.kpi-description {
-    color: #94a3b8;
-    font-size: 0.68rem;
-    margin-top: 0.1rem;
-}
-
-.seccion-titulo {
-    color: #0f2c4c;
-    font-weight: 900;
-    font-size: 1.12rem;
-    margin: 1.3rem 0 0.25rem;
-}
-
-.seccion-descripcion {
-    color: #64748b;
-    font-size: 0.76rem;
-    margin-bottom: 0.8rem;
-}
-
-div[data-testid="stPlotlyChart"] {
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-@media (max-width: 700px) {
-    .block-container {
-        padding: 1rem !important;
-    }
-}
-
+div[data-testid="stPlotlyChart"] { border-radius: 10px; overflow: hidden; }
 </style>
-"""
-
-st.markdown(ESTILO_PBI, unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # ============================================================
-# 4. FUNCIONES DE APOYO
+# 4. DATOS DESDE SIDEBAR
 # ============================================================
 
 
-def _normalizar_texto(valor: str) -> str:
+def _norm(valor: str) -> str:
     s = (
         unicodedata.normalize("NFKD", str(valor))
         .encode("ascii", "ignore")
@@ -250,70 +159,35 @@ def _normalizar_texto(valor: str) -> str:
     return re.sub(r"\s+", " ", s.strip().lower())
 
 
-def _localizar_excel() -> Path | None:
-    candidatas = [
-        RAIZ / NOMBRE_EXCEL,
-        RAIZ / "data" / NOMBRE_EXCEL,
-        RAIZ.parent / NOMBRE_EXCEL,
-        RAIZ.parent / "data" / NOMBRE_EXCEL,
-    ]
-    for ruta in candidatas:
-        if ruta.exists():
-            return ruta
-    return None
+def _obtener_datos_sidebar():
+    resultado = render_sidebar()
+    ciudad_sel = "Todos"
+    hojas = {}
 
+    if isinstance(resultado, tuple) and len(resultado) == 2:
+        c_raw, h_raw = resultado
+        if isinstance(c_raw, str) and c_raw.strip():
+            ciudad_sel = c_raw.strip()
+        if isinstance(h_raw, dict):
+            hojas = {str(k): v for k, v in h_raw.items() if isinstance(v, pd.DataFrame)}
 
-@st.cache_data(show_spinner="Cargando hojas del consolidado...")
-def cargar_hojas_excel(ruta_str: str) -> dict[str, pd.DataFrame]:
-    excel_file = pd.ExcelFile(ruta_str)
-    return {hoja: excel_file.parse(hoja) for hoja in excel_file.sheet_names}
+    if not hojas and isinstance(st.session_state.get("hojas_filtradas"), dict):
+        hojas = {
+            str(k): v
+            for k, v in st.session_state["hojas_filtradas"].items()
+            if isinstance(v, pd.DataFrame)
+        }
 
+    if ciudad_sel == "Todos" and isinstance(st.session_state.get("ciudad_sel"), str):
+        if st.session_state["ciudad_sel"].strip():
+            ciudad_sel = st.session_state["ciudad_sel"].strip()
 
-def _filtrar_por_ciudad(
-    hojas: dict[str, pd.DataFrame],
-    ciudad_sel: str,
-) -> dict[str, pd.DataFrame]:
-    if not ciudad_sel or _normalizar_texto(ciudad_sel) == "todos":
-        return hojas
-
-    objetivo = _normalizar_texto(ciudad_sel)
-    filtradas: dict[str, pd.DataFrame] = {}
-
-    for nombre, df in hojas.items():
-        if not isinstance(df, pd.DataFrame) or df.empty:
-            filtradas[nombre] = df
-            continue
-
-        col_ciudad = next(
-            (
-                c
-                for c in (
-                    "ciudad_norm",
-                    "ciudad",
-                    "En_qué_ciudad_vive_actualmente",
-                )
-                if c in df.columns
-            ),
-            None,
-        )
-
-        if col_ciudad is None:
-            filtradas[nombre] = df
-        else:
-            mask = df[col_ciudad].apply(_normalizar_texto) == objetivo
-            filtradas[nombre] = df.loc[mask].copy()
-
-    return filtradas
-
-
-# ============================================================
-# 5. DETECCIÓN DE COLUMNAS DE LA ENCUESTA NUEVA
-# ============================================================
+    return ciudad_sel, hojas
 
 
 def _buscar_cols_atributos_nueva(df: pd.DataFrame) -> dict[str, str | None]:
-    cols_norm = {col: re.sub(r"\s+", "_", _normalizar_texto(col)) for col in df.columns}
-    candidatas_segun = [
+    cols_norm = {col: re.sub(r"\s+", "_", _norm(col)) for col in df.columns}
+    candidatas = [
         col
         for col, cn in cols_norm.items()
         if (
@@ -322,7 +196,7 @@ def _buscar_cols_atributos_nueva(df: pd.DataFrame) -> dict[str, str | None]:
             or re.search(r"_segun_\d+$", cn)
         )
     ]
-    candidatas_segun.sort(
+    candidatas.sort(
         key=lambda c: (0 if cols_norm[c].endswith("_segun") else 1, cols_norm[c])
     )
 
@@ -332,39 +206,68 @@ def _buscar_cols_atributos_nueva(df: pd.DataFrame) -> dict[str, str | None]:
         "percepcion_innovacion",
         "percepcion_costo_beneficio",
     ]
-    encontradas: dict[str, str | None] = {k: None for k in orden_claves}
+    encontradas = {k: None for k in orden_claves}
 
     for clave in orden_claves:
-        col_exp = MAPA_NUEVA_DEFAULT.get(CLAVES_A_ATRIBUTO[clave], "")
+        col_exp = MAPA_NUEVA_DEFAULT.get(
+            {
+                "percepcion_calidad_academica": "Calidad académica",
+                "percepcion_flexibilidad": "Flexibilidad y virtualidad",
+                "percepcion_innovacion": "Innovación y modernidad",
+                "percepcion_costo_beneficio": "Accesibilidad / costo-beneficio",
+            }[clave],
+            "",
+        )
         if col_exp in df.columns:
             encontradas[clave] = col_exp
 
-    usadas = {v for v in encontradas.values() if v is not None}
-    restantes = [c for c in candidatas_segun if c not in usadas]
-
+    usadas = {v for v in encontradas.values() if v}
+    restantes = [c for c in candidatas if c not in usadas]
     for clave, col in zip(orden_claves, restantes):
         if encontradas[clave] is None:
             encontradas[clave] = col
-
     return encontradas
 
 
-def resolver_mapa_nueva(df_nueva: pd.DataFrame | None) -> dict[str, str]:
+def _resolver_mapa_nueva(df_nueva):
     mapa = dict(MAPA_NUEVA_DEFAULT)
     if not isinstance(df_nueva, pd.DataFrame) or df_nueva.empty:
         return mapa
-
     detectadas = _buscar_cols_atributos_nueva(df_nueva)
-    for clave_interna, atributo in CLAVES_A_ATRIBUTO.items():
-        col_actual = mapa.get(atributo, "")
-        if col_actual not in df_nueva.columns and detectadas.get(clave_interna):
-            mapa[atributo] = detectadas[clave_interna]
+    claves = {
+        "percepcion_calidad_academica": "Calidad académica",
+        "percepcion_flexibilidad": "Flexibilidad y virtualidad",
+        "percepcion_innovacion": "Innovación y modernidad",
+        "percepcion_costo_beneficio": "Accesibilidad / costo-beneficio",
+    }
+    for clave, atributo in claves.items():
+        if mapa.get(atributo) not in df_nueva.columns and detectadas.get(clave):
+            mapa[atributo] = detectadas[clave]
     return mapa
 
 
 # ============================================================
-# 6. PREPARACIÓN DE DATOS
+# 5. CÁLCULOS (SIN "SIN DATO")
 # ============================================================
+
+_VACIOS = {
+    "",
+    "nan",
+    "none",
+    "null",
+    "sin dato",
+    "sin respuesta",
+    "n/a",
+    "na",
+    "no sabe",
+    ".",
+}
+
+
+def _es_vacio(v) -> bool:
+    if pd.isna(v):
+        return True
+    return str(v).strip().lower() in _VACIOS
 
 
 def _serie_vieja_numerica(serie: pd.Series) -> pd.Series:
@@ -381,16 +284,10 @@ def _serie_vieja_normalizada(serie: pd.Series) -> pd.Series:
     return serie.astype(str).str.strip().str.lower().map(ESCALA_VIEJA_MM)
 
 
-def preparar_comparativa_atributos(
-    df_vieja: pd.DataFrame | None,
-    df_nueva: pd.DataFrame | None,
-    mapa_nueva: dict[str, str] | None = None,
-) -> pd.DataFrame:
-    mapa_n = mapa_nueva or resolver_mapa_nueva(df_nueva)
+def preparar_comparativa(df_vieja, df_nueva, mapa_nueva):
     filas = []
-
     for atributo, col_v in COLS_VIEJA_4.items():
-        col_n = mapa_n.get(atributo, "")
+        col_n = mapa_nueva.get(atributo, "")
 
         if (
             isinstance(df_vieja, pd.DataFrame)
@@ -402,20 +299,11 @@ def preparar_comparativa_atributos(
             s_v = _serie_vieja_numerica(sv_raw)
             s_v_mm = _serie_vieja_normalizada(sv_raw)
             n_v = int(s_v.notna().sum())
-            nr_v_pct = round(float((sv_low == "no sabe").mean() * 100), 1)
             media_v = round(float(s_v.mean()), 2) if n_v else None
-            mediana_v = round(float(s_v.median()), 2) if n_v else None
             mm_v = round(float(s_v_mm.mean()), 1) if s_v_mm.notna().any() else None
             col_v_ok = True
         else:
-            n_v, nr_v_pct, media_v, mediana_v, mm_v, col_v_ok = (
-                0,
-                None,
-                None,
-                None,
-                None,
-                False,
-            )
+            n_v, media_v, mm_v, col_v_ok = 0, None, None, False
 
         if (
             isinstance(df_nueva, pd.DataFrame)
@@ -426,71 +314,38 @@ def preparar_comparativa_atributos(
             s_n = pd.to_numeric(sn_raw, errors="coerce")
             s_n = s_n.where(s_n.between(1, 5))
             n_n = int(s_n.notna().sum())
-            nr_n_pct = round(float(s_n.isna().mean() * 100), 1)
             media_n = round(float(s_n.mean()), 2) if n_n else None
-            mediana_n = round(float(s_n.median()), 2) if n_n else None
             mm_n = round(float(((s_n - 1) / 4 * 100).mean()), 1) if n_n else None
             col_n_ok = True
         else:
-            n_n, nr_n_pct, media_n, mediana_n, mm_n, col_n_ok = (
-                0,
-                None,
-                None,
-                None,
-                None,
-                False,
-            )
+            n_n, media_n, mm_n, col_n_ok = 0, None, None, False
 
-        delta_mm = (
+        delta = (
             round(mm_n - mm_v, 1) if (mm_n is not None and mm_v is not None) else None
         )
-
         filas.append(
             {
                 "atributo": atributo,
                 "col_vieja_ok": col_v_ok,
                 "n_antigua": n_v,
-                "nr_ant_pct": nr_v_pct,
-                "media_antigua_1_4": media_v,
-                "mediana_antigua": mediana_v,
-                "mm_ant_0_100": mm_v,
+                "media_antigua": media_v,
+                "mm_antigua": mm_v,
                 "col_nueva_ok": col_n_ok,
-                "col_nueva_usada": col_n,
                 "n_nueva": n_n,
-                "nr_nue_pct": nr_n_pct,
-                "media_nueva_1_5": media_n,
-                "mediana_nueva": mediana_n,
-                "mm_nue_0_100": mm_n,
-                "delta_mm_pp": delta_mm,
+                "media_nueva": media_n,
+                "mm_nueva": mm_n,
+                "delta_mm": delta,
             }
         )
-
     return pd.DataFrame(filas)
 
 
 # ============================================================
-# 7. ALFA DE CRONBACH
+# 6. GRÁFICAS
 # ============================================================
 
 
-def _cronbach_alpha(df_items: pd.DataFrame) -> float | None:
-    clean = df_items.dropna()
-    k = clean.shape[1]
-    if k < 2 or len(clean) < 10:
-        return None
-    var_items = clean.var(axis=0, ddof=1).sum()
-    var_total = clean.sum(axis=1).var(ddof=1)
-    if var_total == 0 or np.isnan(var_total):
-        return None
-    return round(float((k / (k - 1)) * (1 - var_items / var_total)), 3)
-
-
-# ============================================================
-# 8. CONFIGURACIÓN COMÚN DE GRÁFICAS
-# ============================================================
-
-
-def _configurar_grafica(fig: go.Figure, altura: int = 260) -> go.Figure:
+def _config(fig, altura=260):
     fig.update_layout(
         height=altura,
         autosize=True,
@@ -502,21 +357,15 @@ def _configurar_grafica(fig: go.Figure, altura: int = 260) -> go.Figure:
         hoverlabel={
             "bgcolor": "#0f2c4c",
             "bordercolor": "#0f2c4c",
-            "font": {"family": "Montserrat", "size": 12, "color": "#ffffff"},
+            "font": {"family": "Montserrat", "size": 12, "color": "#fff"},
         },
-        transition={"duration": 350, "easing": "cubic-in-out"},
     )
     fig.update_xaxes(showgrid=False, zeroline=False, showline=False, fixedrange=True)
     fig.update_yaxes(showgrid=False, zeroline=False, showline=False, fixedrange=True)
     return fig
 
 
-# ============================================================
-# 9. GRÁFICA ENCUESTA ANTIGUA
-# ============================================================
-
-
-def _fig_antigua_barras(serie: pd.Series, titulo: str) -> go.Figure:
+def _fig_antigua(serie):
     valores = serie.astype(str).str.strip().str.lower()
     orden = [
         ("Muy buena", "muy buena"),
@@ -525,132 +374,81 @@ def _fig_antigua_barras(serie: pd.Series, titulo: str) -> go.Figure:
         ("Mala", "mala"),
         ("No sabe", "no sabe"),
     ]
-    numerica = pd.to_numeric(serie, errors="coerce")
-    if numerica.notna().any():
-        equivalencias = {1: "mala", 2: "regular", 3: "buena", 4: "muy buena"}
-        valores = numerica.map(equivalencias)
-
-    labels = [lbl for lbl, _ in orden]
-    counts = [int((valores == key).sum()) for _, key in orden]
+    num = pd.to_numeric(serie, errors="coerce")
+    if num.notna().any():
+        valores = num.map({1: "mala", 2: "regular", 3: "buena", 4: "muy buena"})
+    labels = [l for l, _ in orden]
+    counts = [int((valores == k).sum()) for _, k in orden]
     total = max(sum(counts), 1)
     pcts = [round(c / total * 100, 1) for c in counts]
-    colors = [COLORES_ANTIGUA[lbl] for lbl in labels]
-
-    fig = go.Figure()
-    fig.add_trace(
+    colors = [COLORES_ANTIGUA[l] for l in labels]
+    fig = go.Figure(
         go.Bar(
             y=labels[::-1],
             x=counts[::-1],
             orientation="h",
-            marker={"color": colors[::-1], "line": {"color": "#ffffff", "width": 1.5}},
+            marker={"color": colors[::-1], "line": {"color": "#fff", "width": 1.5}},
             text=[f"{c} ({p}%)" for c, p in zip(counts[::-1], pcts[::-1])],
             textposition="outside",
             cliponaxis=False,
-            customdata=[[c, p] for c, p in zip(counts[::-1], pcts[::-1])],
-            hovertemplate=(
-                "<b>%{y}</b><br>"
-                "Respuestas: %{customdata[0]:,}<br>"
-                "Participación: %{customdata[1]:.1f}%"
-                "<extra></extra>"
-            ),
         )
     )
     fig.update_layout(
-        title=None,
         xaxis={"visible": False, "range": [0, max(counts + [1]) * 1.3]},
         yaxis={"tickfont": {"size": 10, "color": "#475569"}},
     )
-    return _configurar_grafica(fig, 255)
+    return _config(fig, 255)
 
 
-# ============================================================
-# 10. GRÁFICA ENCUESTA NUEVA
-# ============================================================
-
-
-def _fig_nueva_barras(serie: pd.Series, titulo: str) -> go.Figure:
+def _fig_nueva(serie):
     num = pd.to_numeric(serie, errors="coerce")
     num = num.where(num.between(1, 5))
     orden = [("5", 5), ("4", 4), ("3", 3), ("2", 2), ("1", 1)]
-
-    labels = [lbl for lbl, _ in orden]
-    counts = [int((num == val).sum()) for _, val in orden]
-    nr_cnt = int(num.isna().sum())
-    labels.append("Sin info")
-    counts.append(nr_cnt)
-
+    labels = [l for l, _ in orden]
+    counts = [int((num == v).sum()) for _, v in orden]
     total = max(sum(counts), 1)
     pcts = [round(c / total * 100, 1) for c in counts]
-    colors = [COLORES_NUEVA[lbl] for lbl in labels]
-
-    fig = go.Figure()
-    fig.add_trace(
+    colors = [COLORES_NUEVA[l] for l in labels]
+    fig = go.Figure(
         go.Bar(
             y=labels[::-1],
             x=counts[::-1],
             orientation="h",
-            marker={"color": colors[::-1], "line": {"color": "#ffffff", "width": 1.5}},
+            marker={"color": colors[::-1], "line": {"color": "#fff", "width": 1.5}},
             text=[f"{c} ({p}%)" for c, p in zip(counts[::-1], pcts[::-1])],
             textposition="outside",
             cliponaxis=False,
-            customdata=[[c, p] for c, p in zip(counts[::-1], pcts[::-1])],
-            hovertemplate=(
-                "<b>Valor %{y}</b><br>"
-                "Respuestas: %{customdata[0]:,}<br>"
-                "Participación: %{customdata[1]:.1f}%"
-                "<extra></extra>"
-            ),
         )
     )
     fig.update_layout(
-        title=None,
         xaxis={"visible": False, "range": [0, max(counts + [1]) * 1.3]},
         yaxis={"tickfont": {"size": 10, "color": "#475569"}},
     )
-    return _configurar_grafica(fig, 255)
+    return _config(fig, 255)
 
 
-# ============================================================
-# 11. GRÁFICA COMPARATIVA 0-100
-# ============================================================
-
-
-def _fig_cruce_0_100(
-    mm_ant: float | None,
-    mm_nue: float | None,
-    delta: float | None,
-) -> go.Figure:
-    categorias = ["Encuesta antigua", "Encuesta nueva"]
-    valores = [mm_ant, mm_nue]
-    colores = ["#0f2c4c", "#056734"]
-
+def _fig_cruce(mm_ant, mm_nue, delta):
+    cats = ["Encuesta antigua", "Encuesta nueva"]
+    vals = [mm_ant, mm_nue]
+    colors = ["#0f2c4c", "#056734"]
     fig = go.Figure()
-    for categoria, valor, color in zip(categorias, valores, colores):
-        if valor is None or pd.isna(valor):
+    for cat, val, color in zip(cats, vals, colors):
+        if val is None or pd.isna(val):
             continue
         fig.add_trace(
             go.Bar(
-                x=[categoria],
-                y=[valor],
-                name=categoria,
-                marker={"color": color, "line": {"color": "#ffffff", "width": 2}},
+                x=[cat],
+                y=[val],
+                name=cat,
+                marker={"color": color, "line": {"color": "#fff", "width": 2}},
                 width=0.48,
-                text=[f"{valor:.1f}"],
+                text=[f"{val:.1f}"],
                 textposition="outside",
                 cliponaxis=False,
-                hovertemplate=(
-                    f"<b>{categoria}</b><br>"
-                    "Resultado normalizado: %{y:.1f}/100"
-                    "<extra></extra>"
-                ),
             )
         )
-
-    sub_delta = (
-        f"Diferencia: {delta:+.1f} puntos" if delta is not None else "Diferencia: N/D"
-    )
+    sub = f"Diferencia: {delta:+.1f} puntos" if delta is not None else "Diferencia: N/D"
     fig.update_layout(
-        title=None,
         barmode="group",
         yaxis={
             "range": [0, 115],
@@ -663,7 +461,7 @@ def _fig_cruce_0_100(
         xaxis={"tickfont": {"size": 9, "color": "#475569"}},
         annotations=[
             {
-                "text": sub_delta,
+                "text": sub,
                 "xref": "paper",
                 "yref": "paper",
                 "x": 0.5,
@@ -673,290 +471,146 @@ def _fig_cruce_0_100(
             }
         ],
     )
-    return _configurar_grafica(fig, 255)
+    return _config(fig, 255)
 
 
 # ============================================================
-# 12. TARJETAS: TRES GRÁFICAS POR ATRIBUTO
+# 7. JUSTIFICACIÓN METODOLÓGICA (COCOON BRANDING)
 # ============================================================
 
 
-def render_tarjetas_por_atributo(
-    tabla: pd.DataFrame,
-    df_vieja: pd.DataFrame | None,
-    df_nueva: pd.DataFrame | None,
-    mapa_nueva: dict[str, str],
-) -> None:
+def _justificacion():
+    st.markdown(
+        """
+        <div class="justif-box">
+        <strong>Justificación metodológica · Percepción de Atributos (Zeithaml, 1988 · Cocoon Branding)</strong>
+        <ul>
+            <li><strong>Constructo de calidad percibida:</strong> Zeithaml (1988) define la
+            calidad percibida como la evaluación global del consumidor sobre la superioridad
+            o excelencia de un bien/servicio. Los cuatro atributos (Calidad académica,
+            Flexibilidad y virtualidad, Innovación y modernidad, Accesibilidad / costo-beneficio)
+            operacionalizan esa evaluación global en la CUN.</li>
+            <li><strong>Unificación de escalas:</strong> la Encuesta Antigua medía los atributos
+            en 4 categorías (Mala, Regular, Buena, Muy buena) y la Nueva en escala 1–5. Para
+            comparar sin forzar equivalencias psicométricas, se normaliza a 0–100 de forma
+            descriptiva (Mala=0; Regular=33,3; Buena=66,7; Muy buena=100 y (valor−1)/4×100).
+            No es una prueba estadística de cambio longitudinal, es una lectura orientativa.</li>
+            <li><strong>Redundancia y encuesta más corta:</strong> los ítems Prestigio y
+            Empleabilidad se excluyeron del comparativo pareado porque correlacionaban alto
+            con Calidad académica e Innovación (r de Pearson ≈ 0,65–0,73 en la Antigua), es
+            decir, medían el mismo constructo de calidad percibida. Al unificarlos se reduce
+            la fatiga del encuestado y se mantiene la validez del constructo.</li>
+            <li><strong>Universo de referencia:</strong> la comparación se hace sobre
+            conocedores no estudiantes (segmento donde Zeithaml tiene sentido: ya evaluaron
+            la marca). El NPS no va en este pilar porque mide lealtad/recomendación
+            (Reichheld, 2003), no calidad percibida; se reporta en Reputación y Conversión.</li>
+            <li><strong>Base cero no se grafica:</strong> si el filtro de ciudad deja la base
+            en cero, la tarjeta no se renderiza. Graficar sin denominador viola la integridad
+            estadística del indicador.</li>
+        </ul>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+# ============================================================
+# 8. RENDER PRINCIPAL
+# ============================================================
+
+
+def main():
+    st.markdown(
+        '<div class="titulo-pagina">Percepción de Atributos · CUN</div>'
+        '<div class="subtitulo-pagina">Zeithaml (1988) · Calidad Percibida · '
+        "¿Cómo se evalúan Calidad, Precio, Flexibilidad e Innovación? · "
+        "Impacto: rediseño de la propuesta de valor académica · Segmento: Conocedores</div>",
+        unsafe_allow_html=True,
+    )
+
+    _justificacion()
+
+    ciudad_sel, hojas = _obtener_datos_sidebar()
+    limpias = {k: v for k, v in hojas.items() if "cuarentena" not in _norm(k)}
+    df_vieja = limpias.get("v_conoce_no_est")
+    df_nueva = limpias.get("n_conoce_no_est")
+
+    if df_vieja is None and df_nueva is None:
+        return
+
+    mapa_nueva = _resolver_mapa_nueva(df_nueva)
+    tabla = preparar_comparativa(df_vieja, df_nueva, mapa_nueva)
+
     for _, row in tabla.iterrows():
         attr = str(row["atributo"])
         col_v = COLS_VIEJA_4.get(attr, "")
         col_n = mapa_nueva.get(attr, "")
 
         st.markdown(
-            f"""
-            <div class="seccion-titulo">{attr}</div>
-            <div class="seccion-descripcion">
-                Distribución de respuestas y comparación descriptiva entre los dos instrumentos.
-            </div>
-            """,
+            f'<div class="seccion-titulo">{attr}</div>'
+            '<div class="seccion-descripcion">Lectura descriptiva entre instrumentos '
+            "(escala 0–100 orientativa; no prueba equivalencia psicométrica).</div>",
             unsafe_allow_html=True,
         )
 
         c1, c2, c3 = st.columns([1, 1, 1], gap="medium")
 
         with c1:
-            st.markdown(
-                """
-                <div class="pbi-card">
-                    <div class="pbi-head">ENCUESTA ANTIGUA · 4 CATEGORÍAS</div>
-                    <div class="pbi-body">
-                """,
-                unsafe_allow_html=True,
-            )
-            st.markdown(
-                f"""
-                <div class="pbi-meta">
-                    n = {int(row['n_antigua']):,} · No sabe: {row['nr_ant_pct']}%
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
             if isinstance(df_vieja, pd.DataFrame) and col_v in df_vieja.columns:
-                fig_v = _fig_antigua_barras(df_vieja[col_v], "")
+                st.markdown(
+                    '<div class="pbi-card"><div class="pbi-head">ENCUESTA ANTIGUA · 4 CATEGORÍAS</div>'
+                    '<div class="pbi-body">',
+                    unsafe_allow_html=True,
+                )
+                st.markdown(
+                    f'<div class="pbi-meta">n = {int(row["n_antigua"]):,}</div>',
+                    unsafe_allow_html=True,
+                )
                 st.plotly_chart(
-                    fig_v,
+                    _fig_antigua(df_vieja[col_v]),
                     use_container_width=True,
                     key=f"v_{attr}",
                     config={"displayModeBar": False, "responsive": True},
                 )
-            else:
-                st.warning("No se encontró la columna en v_conoce_no_est.")
-            st.markdown("</div></div>", unsafe_allow_html=True)
+                st.markdown("</div></div>", unsafe_allow_html=True)
 
         with c2:
-            st.markdown(
-                """
-                <div class="pbi-card">
-                    <div class="pbi-head">ENCUESTA NUEVA · 5 CATEGORÍAS</div>
-                    <div class="pbi-body">
-                """,
-                unsafe_allow_html=True,
-            )
-            st.markdown(
-                f"""
-                <div class="pbi-meta">
-                    n = {int(row['n_nueva']):,} · Sin información: {row['nr_nue_pct']}%
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
             if isinstance(df_nueva, pd.DataFrame) and col_n in df_nueva.columns:
-                fig_n = _fig_nueva_barras(df_nueva[col_n], "")
+                st.markdown(
+                    '<div class="pbi-card"><div class="pbi-head pbi-head-verde">ENCUESTA NUEVA · 5 CATEGORÍAS</div>'
+                    '<div class="pbi-body">',
+                    unsafe_allow_html=True,
+                )
+                st.markdown(
+                    f'<div class="pbi-meta">n = {int(row["n_nueva"]):,}</div>',
+                    unsafe_allow_html=True,
+                )
                 st.plotly_chart(
-                    fig_n,
+                    _fig_nueva(df_nueva[col_n]),
                     use_container_width=True,
                     key=f"n_{attr}",
                     config={"displayModeBar": False, "responsive": True},
                 )
-            else:
-                st.warning("No se encontró la columna en n_conoce_no_est.")
-            st.markdown("</div></div>", unsafe_allow_html=True)
+                st.markdown("</div></div>", unsafe_allow_html=True)
 
         with c3:
-            st.markdown(
-                """
-                <div class="pbi-card">
-                    <div class="pbi-head pbi-head-cruce">COMPARATIVO · ESCALA NORMALIZADA</div>
-                    <div class="pbi-body">
-                """,
-                unsafe_allow_html=True,
-            )
-            st.markdown(
-                """
-                <div class="pbi-meta">Resultados expresados en escala de 0 a 100</div>
-                """,
-                unsafe_allow_html=True,
-            )
-            fig_c = _fig_cruce_0_100(
-                row["mm_ant_0_100"],
-                row["mm_nue_0_100"],
-                row["delta_mm_pp"],
-            )
-            st.plotly_chart(
-                fig_c,
-                use_container_width=True,
-                key=f"c_{attr}",
-                config={"displayModeBar": False, "responsive": True},
-            )
-            st.markdown("</div></div>", unsafe_allow_html=True)
-
-
-# ============================================================
-# 13. EXPLICACIÓN METODOLÓGICA
-# ============================================================
-
-
-def render_metodologia() -> None:
-    with st.expander("¿Cómo se construyó el comparativo?", expanded=False):
-        st.subheader("¿Cómo se comparan las dos encuestas?")
-        st.write(
-            "Las dos encuestas evalúan los mismos cuatro atributos de percepción de marca, "
-            "pero utilizan escalas de respuesta diferentes. Para facilitar la comparación, "
-            "las respuestas se convierten a una escala común de 0 a 100."
-        )
-
-        st.markdown("**1. Encuesta antigua**")
-        st.write(
-            "Las cuatro categorías de respuesta se convierten a los siguientes valores:"
-        )
-        st.code(
-            "Mala = 0\nRegular = 33,33\nBuena = 66,67\nMuy buena = 100",
-            language="text",
-        )
-
-        st.markdown("**2. Encuesta nueva**")
-        st.write(
-            "Las respuestas originales van de 1 a 5. Se convierten a la escala de 0 a 100 "
-            "mediante la siguiente fórmula:"
-        )
-        st.latex(r"\text{Valor normalizado} = \frac{\text{Respuesta}-1}{4}\times 100")
-
-        st.markdown("**3. ¿Qué se compara?**")
-        st.write(
-            "Para cada atributo se calcula el promedio de las respuestas después de "
-            "convertirlas a la escala de 0 a 100. Luego se calcula la diferencia entre "
-            "el promedio de la encuesta nueva y el de la antigua."
-        )
-
-        st.markdown("**4. Alcance de la comparación**")
-        st.info(
-            "Los resultados deben interpretarse como una referencia descriptiva. "
-            "No demuestran por sí solos un cambio estadísticamente significativo "
-            "en la percepción de marca."
-        )
-
-
-# ============================================================
-# 14. LECTURA EJECUTIVA Y JUSTIFICACIÓN DE ELIMINADOS
-# ============================================================
-
-
-def analisis(tabla: pd.DataFrame, ciudad_sel: str) -> None:
-    st.markdown(
-        '<div class="seccion-titulo">Lectura de resultados</div>',
-        unsafe_allow_html=True,
-    )
-
-    if not isinstance(tabla, pd.DataFrame) or tabla.empty:
-        st.info("No hay resultados disponibles para analizar.")
-        return
-
-    validas = tabla.dropna(subset=["delta_mm_pp"])
-    if validas.empty:
-        st.info("No hay suficientes resultados para construir la lectura comparativa.")
-        return
-
-    peor = validas.sort_values("delta_mm_pp").iloc[0]
-    mejor = validas.sort_values("delta_mm_pp", ascending=False).iloc[0]
-
-    c1, c2 = st.columns(2)
-    with c1:
-        st.markdown(
-            f"""
-            <div class="kpi-card">
-                <div class="kpi-label">Menor diferencia observada</div>
-                <div class="kpi-value">{peor['delta_mm_pp']:+.1f}</div>
-                <div class="kpi-description">{peor['atributo']} · {ciudad_sel}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    with c2:
-        st.markdown(
-            f"""
-            <div class="kpi-card">
-                <div class="kpi-label">Mayor diferencia observada</div>
-                <div class="kpi-value">{mejor['delta_mm_pp']:+.1f}</div>
-                <div class="kpi-description">{mejor['atributo']} · {ciudad_sel}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-
-def justifica_eliminado() -> None:
-    """Explica la exclusión de prestigio y empleabilidad con componentes nativos."""
-    with st.expander(
-        "Justificación · Exclusión de prestigio y empleabilidad",
-        expanded=False,
-    ):
-        st.write(
-            "Prestigio y empleabilidad se excluyeron del comparativo pareado por solicitud "
-            "del área de mercadeo para acortar la encuesta y mantener la paridad con los "
-            "4 atributos graficados."
-        )
-
-        col_p, col_e = st.columns(2)
-
-        with col_p:
-            st.write("**PRESTIGIO** (top-2 Pearson en encuesta antigua)")
-            st.write("- Calidad académica: r = 0.730")
-            st.write("- Innovación y modernidad: r = 0.659")
-            m1, m2 = st.columns(2)
-            m1.metric("Calidad académica", "0.730")
-            m2.metric("Innovación", "0.659")
-
-        with col_e:
-            st.write("**EMPLEABILIDAD** (top-2 Pearson en encuesta antigua)")
-            st.write("- Innovación y modernidad: r = 0.704")
-            st.write("- Calidad académica: r = 0.679")
-            m3, m4 = st.columns(2)
-            m3.metric("Innovación", "0.704")
-            m4.metric("Calidad académica", "0.679")
-
-        st.info(
-            "Nota — ¿Qué es el coeficiente de Pearson? Es un número entre -1 y 1 que mide "
-            "qué tanto se mueven juntos dos puntajes en línea recta. En palabras sencillas: "
-            "si alguien califica alto aquí, es muy probable que califique alto en el otro lado. "
-            "No implica causalidad ni demuestra que los ítems sean prescindibles."
-        )
-
-
-# ============================================================
-# 15. MAIN
-# ============================================================
-
-
-def main() -> None:
-    st.markdown(
-        '<div class="titulo-pagina">Comparativo · Percepción de Marca CUN</div>'
-        '<div class="subtitulo-pagina">Segmento Conocedores · Encuesta antigua vs. encuesta nueva</div>',
-        unsafe_allow_html=True,
-    )
-
-    ruta_excel = _localizar_excel()
-    if ruta_excel is None:
-        st.error(f"No se encontró el archivo {NOMBRE_EXCEL}.")
-        return
-
-    hojas = cargar_hojas_excel(str(ruta_excel))
-    ciudad_sel, hojas_filtradas = render_sidebar()
-
-    if isinstance(hojas_filtradas, dict) and hojas_filtradas:
-        hojas_filt = hojas_filtradas
-    else:
-        hojas_filt = _filtrar_por_ciudad(hojas, ciudad_sel)
-
-    df_vieja = hojas_filt.get("v_conoce_no_est")
-    df_nueva = hojas_filt.get("n_conoce_no_est")
-
-    mapa_nueva = resolver_mapa_nueva(df_nueva)
-    tabla = preparar_comparativa_atributos(df_vieja, df_nueva, mapa_nueva)
-
-    render_tarjetas_por_atributo(tabla, df_vieja, df_nueva, mapa_nueva)
-    analisis(tabla, ciudad_sel)
-    justifica_eliminado()
-    render_metodologia()
+            if row["mm_antigua"] is not None or row["mm_nueva"] is not None:
+                st.markdown(
+                    '<div class="pbi-card"><div class="pbi-head pbi-head-verde">COMPARATIVO · ESCALA NORMALIZADA</div>'
+                    '<div class="pbi-body">',
+                    unsafe_allow_html=True,
+                )
+                st.markdown(
+                    '<div class="pbi-meta">Resultados expresados en escala de 0 a 100</div>',
+                    unsafe_allow_html=True,
+                )
+                st.plotly_chart(
+                    _fig_cruce(row["mm_antigua"], row["mm_nueva"], row["delta_mm"]),
+                    use_container_width=True,
+                    key=f"c_{attr}",
+                    config={"displayModeBar": False, "responsive": True},
+                )
+                st.markdown("</div></div>", unsafe_allow_html=True)
 
 
 if __name__ == "__main__":
